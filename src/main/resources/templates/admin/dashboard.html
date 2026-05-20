@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - BOMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">BOMS</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/admin/users">Users</a>
+                <a class="nav-link" href="/admin/analytics">Analytics</a>
+                <a class="nav-link" href="/admin/logs">Logs</a>
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <h2>Admin Dashboard - Complete System Overview</h2>
+        
+        <!-- Summary Cards -->
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h4 th:text="${totalUsers}">0</h4>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h4 th:text="${totalInquiries}">0</h4>
+                        <p>Total Inquiries</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-dark">
+                    <div class="card-body text-center">
+                        <h4 th:text="${totalProposals}">0</h4>
+                        <p>Total Proposals</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h4 th:text="${totalProjects}">0</h4>
+                        <p>Total Projects</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Team Members Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>All Team Members</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Username</th>
+                                        <th>Full Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="user : ${allUsers}">
+                                        <td th:text="${user.id}"></td>
+                                        <td th:text="${user.username}"></td>
+                                        <td th:text="${user.fullName}"></td>
+                                        <td th:text="${user.email}"></td>
+                                        <td><span class="badge bg-secondary" th:text="${user.role}"></span></td>
+                                        <td><span th:class="${user.enabled ? 'badge bg-success' : 'badge bg-danger'}" th:text="${user.enabled ? 'Active' : 'Disabled'}"></span></td>
+                                        <td th:text="${#temporals.format(user.createdAt, 'yyyy-MM-dd')}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- All Inquiries Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>All Customer Inquiries</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Customer</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Message</th>
+                                        <th>Status</th>
+                                        <th>Assigned To</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="inquiry : ${allInquiries}">
+                                        <td th:text="${inquiry.id}"></td>
+                                        <td th:text="${inquiry.name}"></td>
+                                        <td th:text="${inquiry.email}"></td>
+                                        <td th:text="${inquiry.phone ?: 'N/A'}"></td>
+                                        <td th:text="${#strings.abbreviate(inquiry.message, 50)}"></td>
+                                        <td><span class="badge bg-primary" th:text="${inquiry.status}"></span></td>
+                                        <td th:text="${inquiry.assignedTo?.fullName ?: 'Unassigned'}"></td>
+                                        <td th:text="${#temporals.format(inquiry.createdDate, 'yyyy-MM-dd')}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- All Proposals Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>All Project Proposals</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Project Title</th>
+                                        <th>Client</th>
+                                        <th>Cost</th>
+                                        <th>Duration</th>
+                                        <th>Status</th>
+                                        <th>Created By</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="proposal : ${allProposals}">
+                                        <td th:text="${proposal.id}"></td>
+                                        <td th:text="${proposal.projectTitle}"></td>
+                                        <td th:text="${proposal.client}"></td>
+                                        <td th:text="${proposal.estimatedCost != null ? '$' + proposal.estimatedCost : 'N/A'}"></td>
+                                        <td th:text="${proposal.duration ?: 'N/A'}"></td>
+                                        <td><span th:class="${proposal.status.name() == 'APPROVED' ? 'badge bg-success' : proposal.status.name() == 'REJECTED' ? 'badge bg-danger' : 'badge bg-warning'}" th:text="${proposal.status}"></span></td>
+                                        <td th:text="${proposal.createdBy?.fullName}"></td>
+                                        <td th:text="${#temporals.format(proposal.createdDate, 'yyyy-MM-dd')}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- All Projects Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>All Projects</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Project Name</th>
+                                        <th>Client</th>
+                                        <th>Budget</th>
+                                        <th>Status</th>
+                                        <th>Manager</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="project : ${allProjects}">
+                                        <td th:text="${project.id}"></td>
+                                        <td th:text="${project.name}"></td>
+                                        <td th:text="${project.proposal?.client}"></td>
+                                        <td th:text="${project.budget != null ? '$' + project.budget : 'N/A'}"></td>
+                                        <td><span th:class="${project.status.name() == 'COMPLETED' ? 'badge bg-success' : project.status.name() == 'IN_PROGRESS' ? 'badge bg-info' : 'badge bg-warning'}" th:text="${project.status}"></span></td>
+                                        <td th:text="${project.projectManager?.fullName}"></td>
+                                        <td th:text="${project.startDate ?: 'N/A'}"></td>
+                                        <td th:text="${project.endDate ?: 'Ongoing'}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- All Tasks Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>All Project Tasks</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Task Title</th>
+                                        <th>Project</th>
+                                        <th>Assigned To</th>
+                                        <th>Status</th>
+                                        <th>Progress</th>
+                                        <th>Due Date</th>
+                                        <th>Created</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="task : ${allTasks}">
+                                        <td th:text="${task.id}"></td>
+                                        <td th:text="${task.title}"></td>
+                                        <td th:text="${task.project?.name}"></td>
+                                        <td th:text="${task.assignedTo?.fullName ?: 'Unassigned'}"></td>
+                                        <td><span th:class="${task.status.name() == 'COMPLETED' ? 'badge bg-success' : task.status.name() == 'IN_PROGRESS' ? 'badge bg-info' : task.status.name() == 'BLOCKED' ? 'badge bg-danger' : 'badge bg-secondary'}" th:text="${task.status}"></span></td>
+                                        <td>
+                                            <div class="progress" style="height: 15px; width: 80px;">
+                                                <div class="progress-bar" th:style="'width: ' + ${task.progressPercentage} + '%'" th:text="${task.progressPercentage + '%'}"></div>
+                                            </div>
+                                        </td>
+                                        <td th:text="${task.dueDate ?: 'No due date'}"></td>
+                                        <td th:text="${#temporals.format(task.createdAt, 'yyyy-MM-dd')}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Analytics Section -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Conversion Rates</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Inquiry to Proposal: <strong th:text="${inquiryToProposalRate} + '%'">0%</strong></p>
+                        <p>Proposal to Project: <strong th:text="${proposalToProjectRate} + '%'">0%</strong></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Recent System Activity</h5>
+                    </div>
+                    <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                        <div th:each="log : ${recentLogs}" class="mb-2">
+                            <small class="text-muted" th:text="${#temporals.format(log.timestamp, 'yyyy-MM-dd HH:mm')}"></small><br>
+                            <strong th:text="${log.user?.fullName}"></strong>: <span th:text="${log.description}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="row mt-4 mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Quick Actions</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <a href="/admin/users" class="btn btn-primary me-2">Manage Users</a>
+                        <a href="/admin/analytics" class="btn btn-success me-2">View Analytics</a>
+                        <a href="/admin/logs" class="btn btn-info">System Logs</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
